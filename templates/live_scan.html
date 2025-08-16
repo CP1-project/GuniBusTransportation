@@ -83,65 +83,70 @@
     <button onclick="checkManual()">Check</button>
   </div>
 
-  <script>
-    const codeReader = new ZXing.BrowserMultiFormatReader();
+<script>
+  const codeReader = new ZXing.BrowserMultiFormatReader();
 
-    async function startScanner() {
-      try {
-        const videoElement = document.getElementById("scanner");
-        const devices = await codeReader.listVideoInputDevices();
+  async function startScanner() {
+    try {
+      const videoElement = document.getElementById("scanner");
+      const devices = await codeReader.listVideoInputDevices();
 
-        if (devices.length === 0) {
-          document.getElementById("scanned").innerHTML = "⚠️ No camera found!";
-          return;
+      if (devices.length === 0) {
+        document.getElementById("scanned").innerHTML = "⚠️ No camera found!";
+        return;
+      }
+
+      // Prefer back camera if available
+      let selectedDeviceId = devices[0].deviceId;
+      const backCamera = devices.find(d => d.label.toLowerCase().includes("back") || d.label.toLowerCase().includes("rear"));
+      if (backCamera) {
+        selectedDeviceId = backCamera.deviceId;
+      }
+
+      codeReader.decodeFromVideoDevice(selectedDeviceId, videoElement, async (result, err) => {
+        if (result) {
+          const scannedText = result.getText();
+          document.getElementById("scanned").innerHTML = `🔍 Scanned: <b>${scannedText}</b>`;
+          handleValidation(scannedText);
         }
-
-        const selectedDeviceId = devices[0].deviceId;
-
-        codeReader.decodeFromVideoDevice(selectedDeviceId, videoElement, async (result, err) => {
-          if (result) {
-            const scannedText = result.getText();
-            document.getElementById("scanned").innerHTML = `🔍 Scanned: <b>${scannedText}</b>`;
-            handleValidation(scannedText);
-          }
-        });
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    async function handleValidation(enrollment) {
-      console.log("Checking:", enrollment);
-
-      const response = await fetch("/api/validate_pass", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ enrollment_no: enrollment })
       });
-
-      const data = await response.json();
-      const resultDiv = document.getElementById("result");
-
-      if (data.status === "valid") {
-        resultDiv.innerHTML = `✅ Valid Pass: ${data.name} (${data.role}) (${data.enrollment_no})`;
-        resultDiv.style.color = "#4caf50"; // green
-      } else {
-        resultDiv.innerHTML = "❌ Invalid Pass";
-        resultDiv.style.color = "#ff5252"; // red
-      }
+    } catch (e) {
+      console.error(e);
     }
+  }
 
-    function checkManual() {
-      const manualVal = document.getElementById("manualInput").value.trim();
-      if (manualVal !== "") {
-        document.getElementById("scanned").innerHTML = `✍️ Manual Input: <b>${manualVal}</b>`;
-        handleValidation(manualVal);
-      } else {
-        alert("Please enter enrollment number");
-      }
+  async function handleValidation(enrollment) {
+    console.log("Checking:", enrollment);
+
+    const response = await fetch("/api/validate_pass", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enrollment_no: enrollment })
+    });
+
+    const data = await response.json();
+    const resultDiv = document.getElementById("result");
+
+    if (data.status === "valid") {
+      resultDiv.innerHTML = `✅ Valid Pass: ${data.name} (${data.role}) (${data.enrollment_no})`;
+      resultDiv.style.color = "#4caf50"; // green
+    } else {
+      resultDiv.innerHTML = "❌ Invalid Pass";
+      resultDiv.style.color = "#ff5252"; // red
     }
+  }
 
-    startScanner();
-  </script>
+  function checkManual() {
+    const manualVal = document.getElementById("manualInput").value.trim();
+    if (manualVal !== "") {
+      document.getElementById("scanned").innerHTML = `✍️ Manual Input: <b>${manualVal}</b>`;
+      handleValidation(manualVal);
+    } else {
+      alert("Please enter enrollment number");
+    }
+  }
+
+  startScanner();
+</script>
 </body>
 </html>
