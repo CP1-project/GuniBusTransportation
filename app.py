@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, session, url_for,fl
 from functools import wraps
 from pymongo import MongoClient
 from urllib.parse import quote_plus
+import os
 
 app = Flask(__name__, template_folder="templates")
 app.secret_key = "CP1"
@@ -108,5 +109,9 @@ def live_scan_ui():
 
 
 
+# if __name__ == "__main__":
+#     app.run(debug=True)
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
