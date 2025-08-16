@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or "Guni Transport System" }}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 240px;
+      background: #2c3e50;
+      color: #fff;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar h4 {
+      padding: 1rem;
+      text-align: center;
+      background: #1a252f;
+      margin: 0;
+    }
+    .sidebar a {
+      color: #fff;
+      padding: 0.75rem 1rem;
+      display: block;
+      text-decoration: none;
+    }
+    .sidebar a:hover {
+      background: #34495e;
+    }
+    .main-content {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      background: #f8f9fa;
+    }
+    .navbar-custom {
+      background: #fff;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h4>🚍 Guni Transport</h4>
+    {% block sidebar %}
+    {% endblock %}
+    <a href="/logout" class="mt-auto bg-danger text-center">Logout</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="navbar-custom d-flex justify-content-between align-items-center">
+      <h5>{{ title }}</h5>
+      <span><i class="fa-solid fa-user"></i> {{ session.get("role", "Guest") }}</span>
+    </div>
+    <div class="content mt-3">
+      {% block content %}
+      {% endblock %}
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

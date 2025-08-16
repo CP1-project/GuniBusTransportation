@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block sidebar %}
+  <a href="/admin"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+  <a href="/admin/users"><i class="fa-solid fa-users"></i> Manage Users</a>
+  <a href="/admin/buses"><i class="fa-solid fa-bus"></i> Manage Buses</a>
+{% endblock %}
+
+{% block content %}
+  <div class="card shadow p-3">
+    <h4>Welcome, Admin 👨‍💼</h4>
+    <p>Here you can manage users, buses, and drivers.</p>
+  </div>
+{% endblock %}
