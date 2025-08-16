@@ -89,19 +89,22 @@
   async function startScanner() {
     try {
       const videoElement = document.getElementById("scanner");
-      const devices = await codeReader.listVideoInputDevices();
 
-      if (devices.length === 0) {
-        document.getElementById("scanned").innerHTML = "⚠️ No camera found!";
-        return;
-      }
+      // Ask browser for back camera in HD if possible
+      const constraints = {
+        video: {
+          facingMode: { exact: "environment" }, // force back camera
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        }
+      };
 
-      // Prefer back camera if available
-      let selectedDeviceId = devices[0].deviceId;
-      const backCamera = devices.find(d => d.label.toLowerCase().includes("back") || d.label.toLowerCase().includes("rear"));
-      if (backCamera) {
-        selectedDeviceId = backCamera.deviceId;
-      }
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      videoElement.srcObject = stream;
+
+      // Get the selected device ID
+      const track = stream.getVideoTracks()[0];
+      const selectedDeviceId = track.getSettings().deviceId;
 
       codeReader.decodeFromVideoDevice(selectedDeviceId, videoElement, async (result, err) => {
         if (result) {
@@ -109,9 +112,14 @@
           document.getElementById("scanned").innerHTML = `🔍 Scanned: <b>${scannedText}</b>`;
           handleValidation(scannedText);
         }
+        if (err && !(err instanceof ZXing.NotFoundException)) {
+          console.error(err);
+        }
       });
+
     } catch (e) {
-      console.error(e);
+      console.error("Camera error:", e);
+      document.getElementById("scanned").innerHTML = "⚠️ Unable to access camera!";
     }
   }
 
@@ -129,10 +137,10 @@
 
     if (data.status === "valid") {
       resultDiv.innerHTML = `✅ Valid Pass: ${data.name} (${data.role}) (${data.enrollment_no})`;
-      resultDiv.style.color = "#4caf50"; // green
+      resultDiv.style.color = "#4caf50";
     } else {
       resultDiv.innerHTML = "❌ Invalid Pass";
-      resultDiv.style.color = "#ff5252"; // red
+      resultDiv.style.color = "#ff5252";
     }
   }
 
