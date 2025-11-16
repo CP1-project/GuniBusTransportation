@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block sidebar %}
+<a href="/student"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+<a href="/student/pass"><i class="fa-solid fa-id-card"></i> My Bus Pass</a>
+<a href="/student/profile"><i class="fa-solid fa-user"></i> Profile</a>
+<a href="/logout">Logout</a>
+{% endblock %}
+
+{% block content %}
+<h2>Student Dashboard</h2>
+<p>Welcome Student!</p>
+
+<div class="card p-3 shadow">
+    <h4>Your Profile</h4>
+    <p>Name: (Coming Soon)</p>
+    <p>Bus Route: (Coming Soon)</p>
+</div>
+
+{% endblock %}

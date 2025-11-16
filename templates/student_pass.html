@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block sidebar %}
+<a href="/student"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+<a href="/student/pass"><i class="fa-solid fa-id-card"></i> My Bus Pass</a>
+<a href="/logout">Logout</a>
+{% endblock %}
+
+{% block content %}
+<h2>🎓 Student Bus Pass</h2>
+
+{% if not pass_info %}
+<!-- No Pass Yet -->
+<div class="card p-4 shadow">
+    <h4>Apply for Bus Pass</h4>
+
+    <form action="/student/apply_pass" method="POST">
+
+    <!-- Route -->
+    <label>Route</label>
+    <select id="routeSelect" name="route" class="form-control" required>
+        {% for r in routes %}
+        <option
+            value="{{ r.route_name }}"
+            data-fee="{{ r.fee }}"
+            data-pickups="{{ r.pickup_points | join(',') }}"
+        >{{ r.route_name }}</option>
+        {% endfor %}
+    </select>
+
+    <!-- Pickup -->
+    <label class="mt-2">Pickup Point</label>
+    <select id="pickupSelect" name="pickup" class="form-control" required>
+    </select>
+
+    <!-- Shift -->
+    <label class="mt-2">Shift</label>
+    <select name="shift" class="form-control" required>
+        <option value="Shift 1 (8:30 AM - 2:10 PM)">Shift 1 (8:30 AM - 2:10 PM)</option>
+        <option value="Shift 2 (11:40 AM - 5:20 PM)">Shift 2 (11:40 AM - 5:20 PM)</option>
+    </select>
+
+    <!-- Fee -->
+    <label class="mt-2">Fee (₹)</label>
+    <input id="feeBox" name="fee" class="form-control" readonly>
+
+    <button class="btn btn-primary mt-3 w-100">Proceed to Payment</button>
+</form>
+
+</div>
+
+<script>
+// Auto update fee
+document.getElementById("routeSelect").addEventListener("change", function() {
+    let fee = this.options[this.selectedIndex].getAttribute("data-fee");
+    document.getElementById("feeBox").value = fee;
+});
+document.getElementById("routeSelect").dispatchEvent(new Event("change"));
+</script>
+<script>
+function updatePickupPoints() {
+    let routeSelect = document.getElementById("routeSelect");
+    let pickupSelect = document.getElementById("pickupSelect");
+    let selected = routeSelect.options[routeSelect.selectedIndex];
+
+    // Update fee
+    let fee = selected.getAttribute("data-fee");
+    document.getElementById("feeBox").value = fee;
+
+    // Update pickup points
+    pickupSelect.innerHTML = ""; // clear dropdown
+
+    let pickups = selected.getAttribute("data-pickups");
+    if (pickups) {
+        pickups.split(",").forEach(p => {
+            let option = document.createElement("option");
+            option.value = p.trim();
+            option.textContent = p.trim();
+            pickupSelect.appendChild(option);
+        });
+    }
+}
+
+// Update on change
+document.getElementById("routeSelect").addEventListener("change", updatePickupPoints);
+
+// Trigger first update on page load
+updatePickupPoints();
+</script>
+
+
+{% elif pass_info.status == "pending" %}
+<!-- Pending -->
+<div class="alert alert-warning">
+    Pass request submitted ✔  
+    Waiting for admin approval.
+</div>
+
+{% else %}
+<!-- Approved: Show Premium Pass -->
+<!-- Approved: Show Premium Pass -->
+<div class="card shadow p-4" style="max-width:400px;border-radius:20px;background:#1e1e1e;color:white;">
+    <h3>🚍 GUNI BUS PASS</h3>
+    <hr style="border-color:#444;">
+
+    <p><b>Name:</b> {{ session.get("name") }}</p>
+    <p><b>Enrollment:</b> {{ pass_info.student_id }}</p>
+
+    <p><b>Route:</b> {{ pass_info.route_name }}</p>
+
+    <p><b>Pickup Point:</b> {{ pass_info.pickup_point }}</p>
+
+    <p><b>Shift:</b> {{ pass_info.shift }}</p>
+
+    <p><b>Bus:</b> {{ pass_info.bus_number }}</p>
+
+    <p><b>Valid Until:</b> {{ pass_info.valid_until }}</p>
+
+    <div class="mt-3">
+        <button class="btn btn-light">Renew Pass</button>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block sidebar %}
+<a href="/admin">Dashboard</a>
+<a href="/admin/scan">Scan ID</a>
+<a href="/admin/routes">Manage Routes</a>
+<a href="/admin/reports">Reports</a>
+{% endblock %}
+
+{% block content %}
+
+<h2>🎫 Admin – Pass Scanner</h2>
+
+<!-- VIDEO ELEMENT -->
+<video id="scanner" style="width:100%; max-width:600px; border:2px solid #ccc; border-radius:10px;"></video>
+<div id="scanned" class="mt-3 text-muted">📷 Scanning...</div>
+<div id="result" class="mt-3"></div>
+
+<!-- ORIGINAL ZXING LIBRARY (your working version) -->
+<script src="https://unpkg.com/@zxing/library@latest"></script>
+
+<script>
+// Your original method
+const codeReader = new ZXing.BrowserMultiFormatReader();
+
+async function startScanner() {
+    try {
+        const videoElement = document.getElementById("scanner");
+        const devices = await codeReader.listVideoInputDevices();
+
+        // Prefer back camera
+        let selectedDeviceId = devices[0].deviceId;
+        const backCam = devices.find(d =>
+            d.label.toLowerCase().includes("back")
+        );
+        if (backCam) selectedDeviceId = backCam.deviceId;
+
+        // Start decoding
+        codeReader.decodeFromVideoDevice(selectedDeviceId, videoElement, async (result, err) => {
+
+            if (result) {
+                const scannedText = result.getText();
+                document.getElementById("scanned").innerHTML = `<b>Scanned:</b> ${scannedText}`;
+                handleValidation(scannedText);
+
+                // Prevent firing multiple times
+                codeReader.reset();
+                setTimeout(startScanner, 1200);
+            }
+        });
+
+    } catch (e) {
+        console.error(e);
+        document.getElementById("result").innerHTML = "Camera error: " + e;
+    }
+}
+
+// Validate pass (your original API)
+async function handleValidation(enrollment) {
+    const response = await fetch("/api/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enrollment_no: enrollment })
+    });
+
+    const data = await response.json();
+    const resultDiv = document.getElementById("result");
+
+    if (data.status === "valid") {
+        resultDiv.innerHTML = `
+            <div class="alert alert-success">
+                ✔ VALID PASS<br>
+                Name: ${data.name}<br>
+                Role: ${data.role}<br>
+                Enrollment: ${data.enrollment_no}
+            </div>`;
+    } else {
+        resultDiv.innerHTML = `
+            <div class="alert alert-danger">
+                ❌ INVALID PASS
+            </div>`;
+    }
+}
+
+startScanner();
+</script>
+
+{% endblock %}

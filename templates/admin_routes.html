@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block sidebar %}
+<a href="/admin">Dashboard</a>
+<a href="/admin/scan">Scan ID</a>
+<a href="/admin/routes">Manage Routes</a>
+<a href="/admin/reports">Reports</a>
+{% endblock %}
+
+{% block content %}
+<h2>🛣 Manage Bus Routes</h2>
+
+<!-- Add Route Form -->
+<div class="card p-3 shadow mb-4">
+    <h5>Add New Route</h5>
+    <form method="POST" action="/admin/add_route">
+        <div class="row">
+            <div class="col-md-3">
+                <input required name="route_name" class="form-control" placeholder="Route Name">
+            </div>
+
+            <div class="col-md-3">
+                <input required name="pickup_points" class="form-control" placeholder="Pickup Points (comma separated)">
+            </div>
+
+            <div class="col-md-2">
+                <input required name="fee" class="form-control" placeholder="Fee (₹)">
+            </div>
+
+            <div class="col-md-1">
+                <button class="btn btn-primary w-100">Add</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Routes Table -->
+<div class="card p-3 shadow">
+    <h5>All Routes</h5>
+
+    <table class="table table-bordered mt-3">
+        <tr class="table-dark">
+            <th>Route Name</th>
+            <th>pickup</th>
+            <th>Fee</th>
+            <th>Action</th>
+        </tr>
+
+        {% for r in routes %}
+        <tr>
+            <td>{{ r.route_name }}</td>
+            <td>{{ r.pickup_points }}</td>
+            <td>{{ r.fee }}</td>
+            <td>
+                <a href="/admin/delete_route/{{ r._id }}" 
+                   class="btn btn-danger btn-sm">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

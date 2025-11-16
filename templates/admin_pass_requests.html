@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block sidebar %}
+<a href="/admin">Dashboard</a>
+<a href="/admin/routes">Manage Routes</a>
+<a href="/admin/buses">Manage Buses</a>
+<a href="/admin/pass_requests">Pass Requests</a>
+{% endblock %}
+
+{% block content %}
+<h2>📝 Pending Pass Requests</h2>
+
+<table class="table table-bordered">
+    <tr class="table-dark">
+        <th>Student ID</th>
+        <th>Route</th>
+        <th>Pickup</th>
+        <th>Shift</th>
+        <th>Fee</th>
+        <th>Assign Bus</th>
+        <th>Validity</th>
+        <th>Action</th>
+    </tr>
+
+    {% for req in requests %}
+    <tr>
+        <td>{{ req.student_id }}</td>
+        <td>{{ req.route_name }}</td>
+        <td>{{ req.pickup_point }}</td>
+        <td>{{ req.shift }}</td>
+        <td>{{ req.fee }}</td>
+
+        <form action="/admin/pass_approve/{{ req._id }}" method="POST">
+        <td>
+            <select name="bus_number" class="form-control" required>
+                {% for b in buses %}
+                <option value="{{ b.bus_number }}">{{ b.bus_number }}</option>
+                {% endfor %}
+            </select>
+        </td>
+
+        <td>
+            <input type="date" name="valid_until" class="form-control" required>
+        </td>
+
+        <td>
+            <button class="btn btn-success btn-sm">Approve</button>
+            </form>
+
+            <a href="/admin/pass_reject/{{ req._id }}" class="btn btn-danger btn-sm mt-1">Reject</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+{% endblock %}

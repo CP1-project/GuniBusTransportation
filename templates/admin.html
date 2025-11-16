@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block sidebar %}
+<a href="/admin">Dashboard</a>
+<a href="/admin/scan">Scan ID</a>
+<a href="/admin/routes">Manage Routes</a>
+<a href="/admin/reports">Reports</a>
+<a href="/admin/buses"><i class="fa-solid fa-bus"></i> Manage Buses</a>
+<a href="/admin/pass_requests"><i class="fa-solid fa-id-card"></i> Pass Requests</a>
+
+
+{% endblock %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+<p>Welcome to the Guni Transportation Admin Panel.</p>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card p-3 shadow">
+            <h4>Total Students</h4>
+            <p>(Coming Soon)</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 shadow">
+            <h4>Total Drivers</h4>
+            <p>(Coming Soon)</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 shadow">
+            <h4>Active Buses</h4>
+            <p>(Coming Soon)</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

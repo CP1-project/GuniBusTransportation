@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block sidebar %}
+<a href="/admin"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+<a href="/admin/scan"><i class="fa-solid fa-qrcode"></i> Scan ID</a>
+<a href="/admin/routes"><i class="fa-solid fa-road"></i> Manage Routes</a>
+<a href="/admin/buses"><i class="fa-solid fa-bus"></i> Manage Buses</a>
+<a href="/admin/reports"><i class="fa-solid fa-chart-line"></i> Reports</a>
+{% endblock %}
+
+{% block content %}
+<h2>🚌 Manage Buses</h2>
+
+<!-- Add Bus Form -->
+<div class="card p-3 shadow mb-4">
+    <h5>Add New Bus</h5>
+    <form method="POST" action="/admin/add_bus">
+        <div class="row">
+            <div class="col-md-3">
+                <input required name="bus_number" class="form-control" placeholder="Bus Number (e.g., GJ-18-1234)">
+            </div>
+
+            <div class="col-md-3">
+                <input required name="capacity" class="form-control" placeholder="Capacity (e.g., 50)">
+            </div>
+
+            <div class="col-md-3">
+                <select name="assigned_route" class="form-control">
+                    <option value="none">No Route Assigned</option>
+                    {% for r in routes %}
+                        <option value="{{ r.route_name }}">{{ r.route_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100">Add Bus</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Bus List -->
+<div class="card p-3 shadow">
+    <h5>All Buses</h5>
+
+    <table class="table table-bordered mt-3">
+        <tr class="table-dark">
+            <th>Bus Number</th>
+            <th>Capacity</th>
+            <th>Assigned Route</th>
+            <th>Action</th>
+        </tr>
+
+        {% for b in buses %}
+        <tr>
+            <td>{{ b.bus_number }}</td>
+            <td>{{ b.capacity }}</td>
+            <td>{{ b.assigned_route if b.assigned_route else "Not Assigned" }}</td>
+            <td>
+                <a href="/admin/delete_bus/{{ b._id }}" class="btn btn-danger btn-sm">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}
